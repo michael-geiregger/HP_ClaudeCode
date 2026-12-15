@@ -86,6 +86,26 @@ function renderEvents(events) {
     }
 }
 
+// Zeigt im Kopf der Seite den nächsten Termin als Sprungmarke an
+function renderNextEventTeaser(events) {
+    const teaser = document.getElementById('hero-next-event');
+    if (!teaser || !events || events.length === 0) return;
+
+    const next = events[0];
+    const date = new Date(next.start.local).toLocaleDateString('de-DE', {
+        day: 'numeric',
+        month: 'long'
+    });
+    const more = events.length > 1 ? ` &middot; +${events.length - 1} weitere` : '';
+
+    teaser.innerHTML = `
+        <span class="hero-next-event-label">Nächster Termin</span>
+        <span>${date}: ${next.name.text}${more}</span>
+        <span class="hero-next-event-arrow" aria-hidden="true">&darr;</span>
+    `;
+    teaser.hidden = false;
+}
+
 function truncateText(text, length) {
     if (text.length <= length) return text;
     const truncated = text.substring(0, length);
@@ -100,6 +120,7 @@ async function initEvents() {
         try {
             const events = await fetchEvents();
             renderEvents(events);
+            renderNextEventTeaser(events);
         } catch (err) {
             console.error('Eventbrite init error:', err);
             container.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:2rem;"><p>Events konnten nicht geladen werden.</p></div>';

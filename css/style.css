@@ -1533,6 +1533,42 @@ body.has-announcement .nav { top: 40px; }
     max-width: 560px;
 }
 
+/* Hinweis "Nächster Termin" im Events-Kopf */
+.hero-next-event {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 28px;
+    padding: 12px 20px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(200, 150, 62, 0.55);
+    color: white;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    text-decoration: none;
+    transition: background 0.2s ease;
+}
+
+.hero-next-event[hidden] {
+    display: none;
+}
+
+.hero-next-event:hover {
+    background: rgba(200, 150, 62, 0.18);
+}
+
+.hero-next-event-label {
+    color: var(--color-golden);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.hero-next-event-arrow {
+    color: var(--color-golden);
+    font-size: 1.1rem;
+}
+
 /* ========================================
    CONTENT SECTIONS (for subpages)
    ======================================== */
@@ -2558,4 +2594,66 @@ section[id] {
     .da-teaser { grid-template-columns: 200px 1fr; gap: 48px; text-align: left; }
     .da-teaser-cover { width: 100%; }
     .da-teaser p { margin-left: 0; }
+}
+
+/* Events-Seite auf dem Handy: kompakter Kopf, damit die Termine
+   schon auf dem ersten Bildschirm erkennbar sind */
+@media (max-width: 768px) {
+    .subpage-hero--events {
+        padding: 100px 0 32px;
+    }
+
+    .subpage-hero--events h1 {
+        font-size: 2.1rem;
+        margin-bottom: 12px;
+    }
+
+    .subpage-hero--events p {
+        font-size: 1.02rem;
+        line-height: 1.6;
+    }
+
+    .subpage-hero--events .hero-text-more {
+        display: none;
+    }
+
+    .hero-next-event {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        column-gap: 12px;
+        row-gap: 2px;
+        margin-top: 20px;
+        padding: 12px 18px;
+        border-radius: 18px;
+        font-size: 0.95rem;
+    }
+
+    .hero-next-event-label {
+        font-size: 0.75rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .hero-next-event-arrow {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        align-self: center;
+    }
+
+    .events-wave svg {
+        height: 40px;
+    }
+
+    #kommende-events {
+        padding-top: 24px;
+    }
+
+    #kommende-events .section-label,
+    #kommende-events .section-text {
+        display: none;
+    }
+
+    #kommende-events #event-container {
+        margin-top: 28px;
+    }
 }

@@ -1696,10 +1696,21 @@ body.has-announcement .nav { top: 40px; }
     margin-bottom: 12px;
 }
 
+.event-block-content {
+    min-width: 0;
+}
+
+/* Eventbrite-Bild immer vollständig zeigen (kein Zuschneiden).
+   Eventbrite empfiehlt 2:1 (2160x1080) – die Höhe ergibt sich
+   automatisch aus dem echten Seitenverhältnis des Bildes. */
 .event-block-image {
+    display: block;
     width: 100%;
-    height: 240px;
-    object-fit: cover;
+    height: auto;
+    max-height: none;
+    aspect-ratio: auto 2 / 1;
+    object-fit: contain;
+    background: var(--color-warm-white, #faf7f2);
     border-radius: 16px;
     margin-bottom: 20px;
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);

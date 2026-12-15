@@ -57,7 +57,12 @@ function renderEvents(events) {
             minute: '2-digit'
         });
 
-        const imageUrl = event.logo ? event.logo.original.url : '';
+        // Originalbild (ungeschnitten) inkl. echter Pixelmaße von Eventbrite
+        const original = event.logo && event.logo.original ? event.logo.original : null;
+        const imageUrl = original ? original.url : (event.logo ? event.logo.url : '');
+        const imgSize = original && original.width && original.height
+            ? `width="${original.width}" height="${original.height}"`
+            : '';
         const venueName = event.venue ? event.venue.name : '';
         const venueCity = event.venue && event.venue.address ? event.venue.address.city : '';
         const locationStr = [venueName, venueCity].filter(Boolean).join(', ');
@@ -66,7 +71,7 @@ function renderEvents(events) {
             <div class="vision-block reveal" style="--i: ${index}">
                 <div class="vision-number">${(index + 1).toString().padStart(2, '0')}</div>
                 <div class="event-block-content">
-                    ${imageUrl ? `<img src="${imageUrl}" alt="${event.name.text}" class="event-block-image">` : ''}
+                    ${imageUrl ? `<img src="${imageUrl}" alt="${event.name.text}" ${imgSize} loading="lazy" decoding="async" class="event-block-image">` : ''}
                     <h3>${event.name.text}</h3>
                     <div class="event-meta">
                         <span>📅 ${dateString}</span>

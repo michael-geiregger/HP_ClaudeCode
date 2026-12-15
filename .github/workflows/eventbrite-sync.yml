@@ -31,6 +31,7 @@ jobs:
           ORG_ID: '239725805730'
         run: |
           set -euo pipefail
+          mkdir -p data
           if [ -z "${EVENTBRITE_TOKEN}" ]; then
             echo "::error::Secret EVENTBRITE_TOKEN fehlt (Settings → Secrets and variables → Actions)."
             exit 1

@@ -3,30 +3,21 @@
  * Fetches live events from Eventbrite and renders them dynamically.
  */
 
-const EVENTBRITE_CONFIG = {
-    PRIVATE_TOKEN: 'N75POTQOTC5J5URPAW7V',
-    ORG_ID: '239725805730'
-};
+// Die Events werden stündlich von einem GitHub-Workflow
+// (.github/workflows/eventbrite-sync.yml) bei Eventbrite abgeholt und als
+// data/events.json abgelegt. So bleibt der Eventbrite-Schlüssel geheim.
+const EVENTS_JSON_URL = 'data/events.json';
 
 async function fetchEvents() {
-    const url = `https://www.eventbriteapi.com/v3/organizations/${EVENTBRITE_CONFIG.ORG_ID}/events/?status=live&order_by=start_asc&expand=venue`;
-
     try {
-        const response = await fetch(url, {
-            headers: {
-                'Authorization': `Bearer ${EVENTBRITE_CONFIG.PRIVATE_TOKEN}`
-            }
-        });
-
+        const response = await fetch(EVENTS_JSON_URL, { cache: 'no-cache' });
         if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.error_description || 'Failed to fetch events');
+            throw new Error(`HTTP ${response.status}`);
         }
-
         const data = await response.json();
         return data.events || [];
     } catch (error) {
-        console.error('Error fetching Eventbrite events:', error);
+        console.error('Error loading events:', error);
         return [];
     }
 }
@@ -78,7 +69,7 @@ function renderEvents(events) {
                         <span>⏰ ${timeString} Uhr</span>
                         ${locationStr ? `<span>📍 ${locationStr}</span>` : ''}
                     </div>
-                    <p>${event.description.text ? truncateText(event.description.text, 200) : ''}</p>
+                    <p>${event.description && event.description.text ? truncateText(event.description.text, 200) : ''}</p>
                     <a href="${event.url}" target="_blank" rel="noopener" class="btn btn-outline">
                         Platz sichern <span class="btn-arrow">&rarr;</span>
                     </a>

@@ -1,0 +1,72 @@
+# Holt die Live-Events von Eventbrite und speichert sie als data/events.json.
+# Der Eventbrite-Schlüssel liegt nur als GitHub-Secret EVENTBRITE_TOKEN vor
+# und gelangt nie in den Browser.
+name: Eventbrite-Events synchronisieren
+
+on:
+  schedule:
+    - cron: '17 * * * *'   # stündlich
+  workflow_dispatch:        # manuell über "Run workflow"
+  push:
+    branches: [main]
+    paths: ['.github/workflows/eventbrite-sync.yml']
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: eventbrite-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Events von Eventbrite abrufen
+        env:
+          EVENTBRITE_TOKEN: ${{ secrets.EVENTBRITE_TOKEN }}
+          ORG_ID: '239725805730'
+        run: |
+          set -euo pipefail
+          if [ -z "${EVENTBRITE_TOKEN}" ]; then
+            echo "::error::Secret EVENTBRITE_TOKEN fehlt (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+          curl -fsS -H "Authorization: Bearer ${EVENTBRITE_TOKEN}" \
+            "https://www.eventbriteapi.com/v3/organizations/${ORG_ID}/events/?status=live&order_by=start_asc&expand=venue" \
+            -o raw.json
+          # Nur die Felder veröffentlichen, die die Website wirklich braucht
+          jq '{events: [ .events[] | {
+                name: {text: .name.text},
+                description: {text: (.description.text // "")},
+                url: .url,
+                start: {local: .start.local},
+                logo: (if .logo then {url: .logo.url,
+                         original: {url: .logo.original.url,
+                                    width: .logo.original.width,
+                                    height: .logo.original.height}} else null end),
+                venue: (if .venue then {name: .venue.name,
+                          address: {city: (.venue.address.city // null)}} else null end)
+              } ] }' raw.json > data/events.json.new
+          mv data/events.json.new data/events.json
+          rm raw.json
+          echo "Events: $(jq '.events | length' data/events.json)"
+
+      - name: Änderungen speichern und Seite neu veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- data/events.json && git ls-files --error-unmatch data/events.json >/dev/null 2>&1; then
+            echo "Keine Änderungen."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add data/events.json
+          git commit -m "Events von Eventbrite aktualisiert"
+          git push
+          # Pages-Build anstoßen (Pushes über GITHUB_TOKEN lösen ihn nicht immer aus)
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" || true

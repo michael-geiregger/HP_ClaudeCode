@@ -1493,7 +1493,7 @@ body.has-announcement .nav { top: 40px; }
    ======================================== */
 .subpage-hero {
     position: relative;
-    padding: 180px 0 100px;
+    padding: 136px 0 64px;
     background: var(--color-night);
     overflow: hidden;
 }
@@ -1509,7 +1509,7 @@ body.has-announcement .nav { top: 40px; }
 .subpage-hero-content {
     position: relative;
     z-index: 2;
-    max-width: 700px;
+    max-width: 920px;
 }
 
 .subpage-hero .section-label {
@@ -1527,10 +1527,17 @@ body.has-announcement .nav { top: 40px; }
 }
 
 .subpage-hero p {
-    font-size: 1.2rem;
+    font-size: 1.15rem;
     color: rgba(255, 255, 255, 0.65);
-    line-height: 1.8;
-    max-width: 560px;
+    line-height: 1.7;
+    max-width: 680px;
+}
+
+/* Erster Inhaltsabschnitt direkt nach dem Seitenkopf: weniger Abstand,
+   damit der Inhalt schneller sichtbar ist */
+.subpage-hero + .content-section,
+.subpage-hero + div + .content-section {
+    padding-top: clamp(48px, 7vh, 80px);
 }
 
 /* Hinweis "Nächster Termin" im Events-Kopf */
@@ -2035,7 +2042,7 @@ body.has-announcement .nav { top: 40px; }
     }
 
     .subpage-hero {
-        padding: 140px 0 60px;
+        padding: 108px 0 44px;
     }
 }
 
@@ -2596,12 +2603,40 @@ section[id] {
     .da-teaser p { margin-left: 0; }
 }
 
+/* Events-Seite (alle Bildschirmgrößen): kompakter Kopf, damit die
+   Termine schon auf dem ersten Bildschirm erkennbar sind */
+.subpage-hero--events h1 {
+    margin-bottom: 16px;
+}
+
+.subpage-hero--events .hero-next-event {
+    margin-top: 24px;
+}
+
+.events-wave svg {
+    height: 48px;
+}
+
+#kommende-events.content-section {
+    padding-top: 40px;
+}
+
+#kommende-events .section-label,
+#kommende-events .section-text {
+    display: none;
+}
+
+#kommende-events #event-container {
+    margin-top: 32px;
+}
+
 /* Events-Seite auf dem Handy: kompakter Kopf, damit die Termine
    schon auf dem ersten Bildschirm erkennbar sind */
 @media (max-width: 768px) {
     .subpage-hero--events {
         padding: 100px 0 32px;
     }
+
 
     .subpage-hero--events h1 {
         font-size: 2.1rem;
@@ -2644,13 +2679,8 @@ section[id] {
         height: 40px;
     }
 
-    #kommende-events {
+    #kommende-events.content-section {
         padding-top: 24px;
-    }
-
-    #kommende-events .section-label,
-    #kommende-events .section-text {
-        display: none;
     }
 
     #kommende-events #event-container {

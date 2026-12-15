@@ -1533,6 +1533,36 @@ body.has-announcement .nav { top: 40px; }
     max-width: 680px;
 }
 
+/* Einheitlicher Wellen-Übergang am unteren Rand jedes Seitenkopfs.
+   Die Farbe passt sich dem nachfolgenden Abschnitt an. */
+.subpage-hero {
+    --hero-wave-color: var(--color-warm-white);
+    --hero-wave-height: 56px;
+    padding-bottom: calc(64px + var(--hero-wave-height) * 0.5);
+}
+
+.subpage-hero:has(+ .content-section.white-bg) {
+    --hero-wave-color: white;
+}
+
+.subpage-hero:has(+ .content-section.alt-bg) {
+    --hero-wave-color: var(--color-cream);
+}
+
+.subpage-hero::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: var(--hero-wave-height);
+    background: var(--hero-wave-color);
+    z-index: 1;
+    pointer-events: none;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 80' preserveAspectRatio='none'%3E%3Cpath d='M0,40 C240,80 480,0 720,40 C960,80 1200,0 1440,40 L1440,80 L0,80 Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 80' preserveAspectRatio='none'%3E%3Cpath d='M0,40 C240,80 480,0 720,40 C960,80 1200,0 1440,40 L1440,80 L0,80 Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
 /* Erster Inhaltsabschnitt direkt nach dem Seitenkopf: weniger Abstand,
    damit der Inhalt schneller sichtbar ist */
 .subpage-hero + .content-section,
@@ -2042,7 +2072,8 @@ body.has-announcement .nav { top: 40px; }
     }
 
     .subpage-hero {
-        padding: 108px 0 44px;
+        --hero-wave-height: 32px;
+        padding: 108px 0 calc(44px + var(--hero-wave-height) * 0.5);
     }
 }
 
@@ -2613,10 +2644,6 @@ section[id] {
     margin-top: 24px;
 }
 
-.events-wave svg {
-    height: 48px;
-}
-
 #kommende-events.content-section {
     padding-top: 40px;
 }
@@ -2634,7 +2661,7 @@ section[id] {
    schon auf dem ersten Bildschirm erkennbar sind */
 @media (max-width: 768px) {
     .subpage-hero--events {
-        padding: 100px 0 32px;
+        padding: 100px 0 calc(32px + var(--hero-wave-height) * 0.5);
     }
 
 
@@ -2675,9 +2702,6 @@ section[id] {
         align-self: center;
     }
 
-    .events-wave svg {
-        height: 40px;
-    }
 
     #kommende-events.content-section {
         padding-top: 24px;
